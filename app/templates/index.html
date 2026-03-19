@@ -1,0 +1,14 @@
+<h1>Welcome to LoopRac</h1>
+
+{% if request.user.is_authenticated %}
+<p>
+  You are logged in as {{ request.user.username }}. Go to your
+  <a href="{% url 'dashboard' %}">dashboard</a>.
+</p>
+<a href="{% url 'logout' %}">Logout</a>
+{% else %}
+<p>
+  Please <a href="{% url 'login' %}">login</a> or
+  <a href="{% url 'signup' %}">signup</a> to continue.
+</p>
+{% endif %}
