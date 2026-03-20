@@ -1,0 +1,22 @@
+<h1>Create Carpool Request</h1>
+<p>Welcome {{ request.user.username }}</p>
+<form method="post">
+  {% csrf_token %}
+  <label for="pickup_node">Pickup Location:</label>
+  <select name="pickup_node" id="pickup_node" required>
+    {% for node in nodes %}
+    <option value="{{ node.name }}">{{ node.name }}</option>
+    {% endfor %}</select
+  ><br />
+
+  <label for="drop_node">Drop-off Location:</label>
+  <select name="drop_node" id="drop_node" required>
+    {% for node in nodes %}
+    <option value="{{ node.name }}">{{ node.name }}</option>
+    {% endfor %}</select
+  ><br />
+
+  <input type="submit" value="Create Request" />
+</form>
+<a href="{% url 'dashboard' %}">Back to Dashboard</a><br />
+<a href="{% url 'logout' %}">Logout</a>

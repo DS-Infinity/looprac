@@ -1,3 +1,37 @@
 <h1>Passenger Dashboard</h1>
 <p>Welcome {{ request.user.username }}</p>
+<a href="{% url 'create_request' %}">Create Request</a>
+<p>Confirmed Carpools:</p>
+<ul>
+  {% for request in confirmed_carpools %}
+  <li>
+    {{ request.trip.start_node.name }} to {{ request.trip.end_node.name }} (Driver: {{ request.trip.driver.username }})
+  </li>
+  {% empty %}
+  <li>No confirmed carpools yet.</li>
+  {% endfor %}
+</ul>
+
+<p>Sent Requests:</p>
+<ul>
+  {% for request in sent_requests %}
+  <li>
+    {{ request.pickup_node.name }} to {{ request.drop_node.name }} (Status: {{ request.status }})
+  </li>
+  {% empty %}
+  <li>No sent requests yet.</li>
+  {% endfor %}
+</ul>
+
+<p>Pending Offers:</p>
+<ul>
+  {% for request in pending_offers %}
+  <li>
+    {{ request.pickup_node.name }} to {{ request.drop_node.name }} (Status: {{ request.status }})
+  </li>
+  {% empty %}
+  <li>No pending offers yet.</li>
+  {% endfor %}
+</ul>
+
 <a href="{% url 'logout' %}">Logout</a>

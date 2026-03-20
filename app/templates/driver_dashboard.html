@@ -1,3 +1,32 @@
 <h1>Driver Dashboard</h1>
 <p>Welcome {{ request.user.username }}</p>
+<a href="{% url 'create_trip' %}">Create a new Trip</a><br />
+<p>My Trips</p>
+<ul>
+  {% for trip in trips %}
+  <li>
+    {{ trip.start_node.name }} to {{ trip.end_node.name }} ({{   trip.max_passengers }} passengers)
+    <form
+      method="post"
+      action="{% url 'delete_trip' trip.id %}"
+      style="display: inline"
+    >
+      {% csrf_token %}
+      <input type="submit" value="Delete" />
+    </form>
+  </li>
+  {% empty %}
+  <li>No trips created yet.</li>
+  {% endfor %}
+</ul>
+<p>Nearby Carpool Requests</p>
+<ul>
+  {% for request in nearby %}
+  <li>
+    {{ request.pickup_node.name }} to {{ request.drop_node.name }} Status: {{   request.status }}
+  </li>
+  {% empty %}
+  <li>No nearby requests at the moment.</li>
+  {% endfor %}
+</ul>
 <a href="{% url 'logout' %}">Logout</a>

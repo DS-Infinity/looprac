@@ -1,0 +1,32 @@
+<h1>Create Trip</h1>
+<p>Welcome {{ request.user.username }}</p>
+<a href="{% url 'dashboard' %}">Back to Dashboard</a><br />
+<a href="{% url 'logout' %}">Logout</a>
+<form method="post">
+  {% csrf_token %}
+  <label for="from_node">From:</label>
+  <select name="from_node" id="from_node" required>
+    {% for node in nodes %}
+    <option value="{{ node.name }}">{{ node.name }}</option>
+    {% endfor %}</select
+  ><br />
+
+  <label for="to_node">To:</label>
+  <select name="to_node" id="to_node" required>
+    {% for node in nodes %}
+    <option value="{{ node.name }}">{{ node.name }}</option>
+    {% endfor %}</select
+  ><br />
+
+  <label for="max_passengers">Max Passengers:</label>
+  <input
+    type="number"
+    name="max_passengers"
+    id="max_passengers"
+    min="1"
+    value="4"
+    required
+  /><br />
+
+  <input type="submit" value="Create Trip" />
+</form>
