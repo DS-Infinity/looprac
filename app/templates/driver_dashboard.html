@@ -5,7 +5,7 @@
 <ul>
   {% for trip in trips %}
   <li>
-    {{ trip.start_node.name }} to {{ trip.end_node.name }} ({{   trip.max_passengers }} passengers)
+    {{ trip.start_node.name }} to {{ trip.end_node.name }} ({{ trip.max_passengers }} passengers)
     <form
       method="post"
       action="{% url 'delete_trip' trip.id %}"
@@ -14,6 +14,8 @@
       {% csrf_token %}
       <input type="submit" value="Delete" />
     </form>
+    <br>
+    Route: {{ trip.route|join:" -> " }}
   </li>
   {% empty %}
   <li>No trips created yet.</li>
@@ -21,9 +23,28 @@
 </ul>
 <p>Nearby Carpool Requests</p>
 <ul>
-  {% for request in nearby %}
+  {% for nearby_for_trip in nearby %}
   <li>
-    {{ request.pickup_node.name }} to {{ request.drop_node.name }} Status: {{   request.status }}
+    Nearby Carpool Requests for {{ nearby_for_trip.1 }}
+    <ul>
+      {% for request in nearby_for_trip.0 %}
+      <li>
+        {{ request.pickup_node.name }} to {{ request.drop_node.name }} by {{ request.passenger.username }} (Status:
+        {{ request.get_status_display  }})
+        <form
+          method="post"
+          action="{% url 'offer_carpool' request.id %}"
+          style="display: inline"
+        >
+          {% csrf_token %}
+          <input type="submit" value="Offer Carpool" />
+        </form>
+        <p>Optimal Route: {{ nearby_for_trip.2|join:" -> " }}</p>
+      </li>
+      {% empty %}
+      <li>No nearby requests for this trip.</li>
+      {% endfor %}
+    </ul>
   </li>
   {% empty %}
   <li>No nearby requests at the moment.</li>

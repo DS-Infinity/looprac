@@ -29,4 +29,5 @@ urlpatterns = [
     path('create_trip/', views.create_trip, name='create_trip'),
     path('create_request/', views.create_request, name='create_request'),
     path(('delete_trip/<int:trip_id>/'), views.delete_trip, name='delete_trip'),
+    path('offer_carpool/<int:request_id>/', views.offer_carpool, name='offer_carpool'),
 ]

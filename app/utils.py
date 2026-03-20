@@ -85,7 +85,7 @@ def find_optimal_route(start, end, passengers):
 def nearby_requests(route, driver, radius = 2):
     pickup_index = None
     nearby = []
-    route_nodes = [Node.objects.get(id=node_id) for node_id in route]
+    route_nodes = [Node.objects.get(name=node_name) for node_name in route]
     # print("Route nodes:", route_nodes)
     for request in CarpoolRequest.objects.filter(status='OPEN'):
         # print('yay')
@@ -97,7 +97,7 @@ def nearby_requests(route, driver, radius = 2):
                     if shortest_path(node, request.pickup_node) is not None and len(shortest_path(node, request.pickup_node)) - 1 <= radius and pickup_index is None:
                         pickup_index = i
 
-                    if shortest_path(node, request.drop_node) is not None and len(shortest_path(node, request.drop_node)) - 1 <= radius and pickup_index is not None:
+                    if shortest_path(request.drop_node, node) is not None and len(shortest_path(node, request.drop_node)) - 1 <= radius and pickup_index is not None:
                         print('yay3')
                         print(f"Request {request.id} is nearby with pickup at {request.pickup_node} and drop at {request.drop_node}")
                         nearby.append(request)

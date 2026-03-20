@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import get_user_model, authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 
-from app.models import CarpoolRequest, Node, Trip
+from app.models import CarpoolRequest, Node, Offer, Trip
 
 from .utils import shortest_path, nearby_requests, find_optimal_route, build_full_path
 
@@ -25,7 +25,6 @@ def signup(request):
 
     return render(request, "signup.html")
 
-
 def user_login(request):
     if request.method == "POST":
         username = request.POST["username"]
@@ -45,10 +44,19 @@ def user_login(request):
 def dashboard(request):
     if request.user.role == 'DRIVER':
         trips = Trip.objects.filter(driver=request.user)
-        nearby = []
+        # trip_routes = {trip.id: [Node.objects.get(name=node_name) for node_name in trip.route] for trip in trips}
+        nearby = list()
         for trip in trips:
-            nearby.extend(nearby_requests(trip.route, request.user))
-        # print(nearby)          
+            nearby_for_trip = nearby_requests(trip.route, request.user)
+            if nearby_for_trip:
+                route = []
+                for req in nearby_for_trip:
+                    route = find_optimal_route(trip.start_node, trip.end_node,[[req.pickup_node, req.drop_node]])
+
+                nearby.append([nearby_for_trip, trip, route])
+        # print(nearby)
+
+
         return render(request, 'driver_dashboard.html', {'trips': trips, 'nearby': nearby})
   
     else:
@@ -77,7 +85,7 @@ def create_trip(request):
         to_node = Node.objects.get(name=to_node_name)
 
         route = shortest_path(from_node, to_node)
-        json_route = [node.id for node in route] if route else []
+        json_route = [node.name for node in route] if route else []
 
         trip = Trip.objects.create(
             driver=request.user,
@@ -121,3 +129,21 @@ def delete_trip(request, trip_id):
         return redirect('dashboard')
     except Trip.DoesNotExist:
         return HttpResponse("Trip not found or you don't have permission to delete it.", status=404)
+    
+@login_required
+def offer_carpool(request, request_id):
+    if request.user.role != 'DRIVER':
+        return HttpResponse("Only drivers can offer carpools.", status=403)
+    try:
+        carpool_request = CarpoolRequest.objects.get(id=request_id, status='OPEN')
+        trip = Trip.objects.filter(driver=request.user, status='PLANNED').first()
+        if not trip:
+            return HttpResponse("You must have an active trip to offer a carpool.", status=400)
+
+        if Offer.objects.filter(trip__driver=request.user, request=carpool_request).exists():
+            return HttpResponse("You have already offered a carpool for this request.", status=400)
+
+        Offer.objects.create(trip=trip, request=carpool_request, status='PENDING')
+        return redirect('dashboard')
+    except CarpoolRequest.DoesNotExist:
+        return HttpResponse("Carpool request not found or not open.", status=404)
